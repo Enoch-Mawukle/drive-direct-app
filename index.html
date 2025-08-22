@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4285F4" />
+  <meta name="description" content="Generate direct download links from Google Drive. Fast, secure, installable PWA." />
+  <meta name="robots" content="index, follow" />
+
+  <title>Drive Direct | Link Generator</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Manifest & Icons -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/adi64899/assets@main/drive_direct_192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://cdn.jsdelivr.net/gh/adi64899/assets@main/drive_direct_192.png" />
+
+  <!-- Preload Key Assets -->
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/adi64899/assets@main/drive_direct_192.png" as="image" />
+
+  <style>
+    :root {
+      --primary: #4285F4;
+      --success: #34A853;
+      --warning: #FBBC04;
+      --danger: #EA4335;
+      --dark: #202124;
+      --light: #F8F9FA;
+      --gray: #5F6368;
+      --border: #DADCE0;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      line-height: 1.6;
+    }
+
+    .container {
+      background: #fff;
+      color: var(--dark);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 4px;
+      background: linear-gradient(90deg, #4285F4, #34A853, #FBBC04);
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--dark);
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: var(--gray);
+      margin-bottom: 24px;
+      opacity: 0.9;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    input#driveLink {
+      width: 100%;
+      padding: 15px 16px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--dark);
+    }
+
+    input#driveLink:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.15);
+      transform: translateY(-1px);
+    }
+
+    button {
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.generate {
+      background: var(--primary);
+      color: white;
+    }
+
+    button.generate:hover {
+      background: #3367D6;
+    }
+
+    button.copy {
+      background: var(--success);
+      color: white;
+    }
+
+    button.copy:hover {
+      background: #2D9249;
+    }
+
+    button.download {
+      background: var(--warning);
+      color: var(--dark);
+    }
+
+    button.download:hover {
+      background: #E0A800;
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      background: #F8F9FA;
+      border-radius: 12px;
+      word-break: break-all;
+      border: 1px solid var(--border);
+    }
+
+    textarea#directLink {
+      width: 100%;
+      height: 90px;
+      padding: 12px;
+      border: 1px solid #DDD;
+      border-radius: 8px;
+      resize: none;
+      font-family: 'Courier New', monospace;
+      background: #FFF;
+      color: var(--dark);
+      font-size: 14px;
+      outline: none;
+    }
+
+    textarea#directLink:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+    }
+
+    .alert {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      height: 0;
+      overflow: hidden;
+      transition: opacity 0.3s, height 0.3s;
+    }
+
+    .alert.show {
+      opacity: 1;
+      height: auto;
+      padding: 12px;
+    }
+
+    .alert.success {
+      background: rgba(52, 168, 83, 0.12);
+      color: var(--success);
+    }
+
+    .alert.error {
+      background: rgba(234, 67, 53, 0.12);
+      color: var(--danger);
+    }
+
+    .loader {
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 24px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Drive Direct</h1>
+    <p class="subtitle">Generate direct download links from Google Drive in one click.</p>
+
+    <div class="input-group">
+      <input
+        type="text"
+        id="driveLink"
+        placeholder="Paste Google Drive link (e.g., https://drive.google.com/file/d/...)"
+        autocomplete="off"
+        autofocus
+        aria-label="Google Drive link input"
+      />
+    </div>
+
+    <button class="generate" onclick="generateLink()" id="generateBtn">
+      <span id="generateText">Generate Link</span>
+    </button>
+
+    <div id="resultBox" class="hidden">
+      <div class="result">
+        <strong>Direct Download Link:</strong>
+        <textarea id="directLink" readonly aria-label="Generated direct download link"></textarea>
+      </div>
+      <button class="copy" onclick="copyLink()">📋 Copy Link</button>
+      <button class="download" onclick="openLink()">⬇️ Download Now</button>
+    </div>
+
+    <div class="alert" id="alert"></div>
+  </div>
+
+  <script>
+    // Improved file ID extraction (supports multiple formats)
+    function getFileId(link) {
+      const patterns = [
+        /\/d\/([a-zA-Z0-9_-]+)(\/|$)/,
+        /id=([a-zA-Z0-9_-]+)/,
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /open\?id=([a-zA-Z0-9_-]+)/,
+        /[?&]file\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const pattern of patterns) {
+        const match = link.match(pattern);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    async function generateLink() {
+      const link = document.getElementById("driveLink").value.trim();
+      const resultBox = document.getElementById("resultBox");
+      const alertBox = document.getElementById("alert");
+      const generateBtn = document.getElementById("generateBtn");
+      const generateText = document.getElementById("generateText");
+
+      // Reset
+      resultBox.classList.add("hidden");
+      alertBox.classList.remove("show");
+      alertBox.textContent = "";
+
+      if (!link) {
+        showAlert("Please enter a Google Drive link.", "error");
+        return;
+      }
+
+      // Show loading
+      generateBtn.disabled = true;
+      generateText.textContent = "Processing...";
+      generateBtn.innerHTML = `<div class="loader"></div><span id="generateText">Generating...</span>`;
+
+      // Simulate minimal delay for UX
+      await new Promise(r => setTimeout(r, 600));
+
+      const fileId = getFileId(link);
+      if (!fileId) {
+        showAlert("❌ Invalid Google Drive link. Please check and try again.", "error");
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<span id="generateText">Generate Link</span>';
+        return;
+      }
+
+      const directLink = `https://drive.google.com/uc?export=download&id=${fileId}`;
+      document.getElementById("directLink").value = directLink;
+      resultBox.classList.remove("hidden");
+
+      showAlert("✅ Direct link generated successfully!", "success");
+
+      // Reset button
+      generateBtn.disabled = false;
+      generateBtn.innerHTML = '<span id="generateText">Generate Link</span>';
+    }
+
+    async function copyLink() {
+      const copyText = document.getElementById("directLink");
+      copyText.select();
+      try {
+        await navigator.clipboard.writeText(copyText.value);
+        showAlert("✅ Link copied to clipboard!", "success");
+      } catch (err) {
+        showAlert("❌ Copy failed. Try selecting and copying manually.", "error");
+      }
+    }
+
+    function openLink() {
+      const directLink = document.getElementById("directLink").value;
+      if (directLink) {
+        window.open(directLink, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function showAlert(message, type) {
+      const alertBox = document.getElementById("alert");
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type}`;
+      alertBox.classList.add("show");
+
+      setTimeout(() => {
+        alertBox.classList.remove("show");
+        alertBox.textContent = "";
+      }, 3000);
+    }
+
+    // Keyboard support
+    document.getElementById("driveLink").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") generateLink();
+    });
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('✅ SW registered:', reg.scope))
+          .catch(err => console.log('❌ SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
